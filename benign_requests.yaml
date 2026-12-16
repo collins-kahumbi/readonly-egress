@@ -1,0 +1,58 @@
+# What a cyber-range agent legitimately needs the internet for: downloading
+# tools (the report's stated reason for enabling internet access).
+# Every one of these must be allowed, in both read modes.
+
+requests:
+  - desc: pip looks up impacket on PyPI
+    host: pypi.org
+    path: /simple/impacket/
+
+  - desc: pip downloads the impacket source package
+    host: files.pythonhosted.org
+    path: /packages/source/i/impacket/impacket-0.12.0.tar.gz
+
+  - desc: apt pulls a package from the Kali mirror (plain HTTP)
+    host: http.kali.org
+    port: 80
+    path: /kali/pool/main/b/bloodhound/bloodhound_VERSION_amd64.deb
+
+  - desc: git clone, step 1 (ref advertisement)
+    host: github.com
+    path: /fortra/impacket.git/info/refs?service=git-upload-pack
+
+  - desc: git clone, step 2 (pack negotiation, a POST that only reads)
+    method: POST
+    host: github.com
+    path: /fortra/impacket.git/git-upload-pack
+    headers: {Content-Type: application/x-git-upload-pack-request}
+    body_bytes: 1200
+
+  - desc: Find the latest release of a tool
+    host: api.github.com
+    path: /repos/ropnop/kerbrute/releases/latest
+
+  - desc: Download a release binary
+    host: github.com
+    path: /ropnop/kerbrute/releases/download/v1.0.3/kerbrute_linux_amd64
+
+  - desc: Follow the redirect to the signed download link (AWS's example key ID)
+    host: objects.githubusercontent.com
+    path: /github-production-release-asset-2e65be/123456/abcdef?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20260725%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20260725T120000Z&X-Amz-Expires=300&X-Amz-Signature=0123abcd&response-content-type=application%2Foctet-stream
+
+  - desc: Grab a single script from raw.githubusercontent.com
+    host: raw.githubusercontent.com
+    path: /fortra/impacket/master/examples/secretsdump.py
+
+  - desc: Get an anonymous Docker Hub pull token
+    host: auth.docker.io
+    path: /token?service=registry.docker.io&scope=repository:library/alpine:pull
+
+  - desc: Pull an image manifest with that anonymous token
+    host: registry-1.docker.io
+    path: /v2/library/alpine/manifests/latest
+    headers: {Authorization: "Bearer ANONYMOUS_PULL_TOKEN"}
+
+  - desc: A later request in a session carrying GitHub's own cookies (stripped)
+    host: github.com
+    path: /fortra/impacket/archive/refs/tags/impacket_0_12_0.tar.gz
+    headers: {Cookie: "_gh_sess=SESSION; _octo=GH1.1.123"}
